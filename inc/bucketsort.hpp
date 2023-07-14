@@ -29,6 +29,7 @@ void pressEnterToContinue();
 void step1();
 void step2();
 void step3();
+unsigned int getNumThreadsToUse();
 
 //***GLOBAL VARIABLES***  (These are global as they will help with an upcoming multithreaded assignment)
 unsigned int numBuckets{ 0 };
@@ -42,14 +43,20 @@ unsigned int currentBucket{ 0 };
 bool useMultiThreading{ false }; // To turn off multithreading for any debugging purposes, set this to false.
 
 
-mutex ourMutex;
+mutex myMutex;
 
 void step1() {
   // TODO: Iterate through all values in the array.
   // Determine which bucket an array value should go into, 
   // then assign that array value into that bucket.
   //buckets[computedBucket].push_back(arr[i]);
-
+unsigned int rangePerBucket = (numBuckets > 1) ? (UINTMAX / numBuckets) + 1 : UINTMAX;
+    
+    for (unsigned int i = 0; i < arrSize; i++) {
+        unsigned int value = arr[i];
+        unsigned int bucketIndex = (numBuckets > 1) ? (value / rangePerBucket) : 0;
+        buckets[bucketIndex].push_back(value);
+    }
 
 }
 
@@ -58,7 +65,9 @@ void singleThreadedStep2() {
 
   // TODO: Iterate numBuckets times
   // Each iteration, sort the ith bucket by using sortOneVector
-  
+  for (unsigned int i = 0; i < numBuckets; i++) {
+        sortOneVector(buckets[i]);
+    }
 }
 
 void multiThreadedStep2() {
@@ -71,7 +80,18 @@ void multiThreadedStep2() {
   // After the critical region of code, see if the bucket to work on is 
   // an actual bucket and not out of bounds. If it is out of bounds,
   // return. If not, sort that bucket.
+while (true) {
+        myMutex.lock();
+        unsigned int bucketIndex = currentBucket;
+        currentBucket++;
+        myMutex.unlock();
 
+        if (bucketIndex >= numBuckets) {
+            return; // No more work to be done
+        }
+
+        sortOneVector(buckets[bucketIndex]);
+    }
 
 }
 
@@ -81,7 +101,13 @@ void step3() {
   // Index of which bucket you are working with
   // Index of a value in that particular bucket
   // Index of your next open spot in the output array
-
+unsigned int index = 0;
+    for (unsigned int i = 0; i < numBuckets; i++) {
+        for (unsigned int j = 0; j < buckets[i].size(); j++) {
+            arr[index] = buckets[i][j];
+            index++;
+        }
+    }
 }
 
 void singleThreadedBucketSort() {
@@ -110,11 +136,21 @@ void multiThreadedBucketSort() {
 
   // TODO:
   // Set the currentBucket global variable to 0, this tracks what bucket to work on next.
-
+currentBucket = 0;
   // Create array of thread trackers
   // Launch/fork child threads on multiThreadedStep2, the goal is a bunch of "thread(multiThreadedStep2)" calls
   // Join all child threads
   // Delete array of thread trackers
+  numThreads = getNumThreadsToUse();
+
+    std::vector<thread> threadPool(numThreads);
+    for (unsigned int i = 0; i < numThreads; i++) {
+        threadPool[i] = thread(multiThreadedStep2);
+    }
+
+    for (unsigned int i = 0; i < numThreads; i++) {
+        threadPool[i].join();
+    }
 
   
   printAllBuckets("Step 2 check");
