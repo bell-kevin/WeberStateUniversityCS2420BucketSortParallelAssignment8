@@ -1,5 +1,8 @@
 # 
 
+![1](https://github.com/bell-kevin/WeberStateUniversityCS2420BucketSortParallelAssignment8/blob/main/Screenshot_from_2023-07-20_13-16-28.png)
+
+![2](https://github.com/bell-kevin/WeberStateUniversityCS2420BucketSortParallelAssignment8/blob/main/Screenshot_from_2023-07-20_13-21-37.png)
 
 == We're Using GitHub Under Protest ==
 
